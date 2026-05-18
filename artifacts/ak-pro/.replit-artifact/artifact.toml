@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "AK P-PRO™"
+version = "1.0.0"
+id = "artifacts/ak-pro"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25658
+
+[services.development]
+run = "pnpm --filter @workspace/ak-pro run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ak-pro", "run", "build" ]
+publicDir = "artifacts/ak-pro/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25658"
+BASE_PATH = "/"
