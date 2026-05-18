@@ -1,0 +1,314 @@
+Engineering Intelligence System
+
+وده عبارة عن عدة Engines شغالة مع بعض.
+
+الهدف الحقيقي من PHASE 2
+
+إن النظام يقدر:
+
+يفهم الرسومات
+يقرأ اللوحات
+يحدد العناصر
+يربطها بالكود
+يولد تفاصيل
+يقترح تسليح
+يكتشف الأخطاء
+وينتج CAD/Shop Drawings
+
+زي مهندس فعلي تقريبًا.
+
+الحل المعماري الصحيح
+
+بدل ما تعمل AI واحد ضخم…
+
+اعمل مجموعة Engines.
+
+Architecture الصحيح
+AI Engineering Core
+│
+├── Drawing Understanding Engine
+├── OCR Engine
+├── CAD Parser Engine
+├── Engineering Rule Engine
+├── Structural Analysis Engine
+├── Reinforcement Engine
+├── Detail Generation Engine
+├── Code Compliance Engine
+├── BOQ Extraction Engine
+└── AI Reasoning Engine
+1) Drawing Understanding Engine
+
+وده أهم جزء.
+
+وظيفته
+
+يفهم:
+
+البلاطات
+الكمرات
+الأعمدة
+السلالم
+الفتحات
+الرموز
+المحاور
+المناسيب
+كيف يعمل؟
+Input
+PDF
+صورة
+DWG
+DXF
+Processing
+أولًا:
+
+استخراج الصورة.
+
+ثانيًا:
+
+استخدام Vision AI.
+
+ثالثًا:
+
+تحليل العناصر الهندسية.
+
+التقنيات المناسبة
+للرؤية
+OpenCV
+YOLO
+Detectron2
+Segment Anything
+PaddleOCR
+2) OCR Engine
+
+لاستخراج:
+
+الأبعاد
+الملاحظات
+التسميات
+الجداول
+أسماء العناصر
+مثال
+
+يقرأ:
+
+B1 25x60
+
+ويحولها:
+
+{
+  "beam": "B1",
+  "width": 25,
+  "depth": 60
+}
+3) CAD Parser Engine
+
+لو المستخدم رفع DWG أو DXF.
+
+المطلوب
+
+تحويل الرسم إلى:
+
+{
+  "entities": [],
+  "layers": [],
+  "dimensions": [],
+  "blocks": []
+}
+أدوات ممتازة
+dxf-parser
+ezdxf
+ODA SDK
+LibreDWG
+4) Engineering Rule Engine
+
+وده قلب المشروع الحقيقي.
+
+وظيفته
+
+تطبيق:
+
+الكود المصري
+ACI
+Eurocode
+
+على العناصر المستخرجة.
+
+مثال
+
+لو الكمرة البحر كبير:
+
+يقول:
+
+unsafe
+يحتاج زيادة عمق
+يحتاج تسليح إضافي
+مهم جدًا
+
+لا تعتمد على AI فقط هنا.
+
+بل:
+
+AI + Deterministic Engineering Rules
+5) Reinforcement Engine
+
+ده المسؤول عن:
+
+حساب الحديد
+توزيع الحديد
+الكانات
+الأطوال
+الوصلات
+التكسيح
+Output
+{
+  "bottom_bars": "4T16",
+  "top_bars": "2T12",
+  "stirrups": "T8/15"
+}
+6) Detail Generation Engine
+
+بعد الحسابات:
+
+ينتج:
+
+تفاصيل تنفيذية
+CAD
+Sections
+Callouts
+Dimensions
+هنا القوة الحقيقية
+
+بدل رسم يدوي.
+
+7) Code Compliance Engine
+
+يفحص:
+
+cover
+spacing
+anchorage
+deflection
+punching
+8) BOQ Extraction Engine
+
+يستخرج:
+
+الخرسانة
+الحديد
+الطوب
+التشطيبات
+
+من الرسم تلقائي.
+
+9) AI Reasoning Engine
+
+وده الـ Brain.
+
+وظيفته
+
+يفهم نية المستخدم.
+
+مثال:
+
+“ليه البلاطة دي unsafe؟”
+
+فيحلل ويرد هندسيًا.
+
+أهم نقطة
+لا تستخدم LLM مباشرة على الرسم
+
+الصح:
+
+Drawing
+ -> Vision Engine
+ -> Structured Data
+ -> Engineering Engine
+ -> AI Reasoning
+لأن الـ AI لوحده غير دقيق هندسيًا
+
+لازم Structured Pipeline.
+
+أفضل Workflow للمشروع
+Upload Drawing
+    ↓
+OCR + Vision
+    ↓
+Element Detection
+    ↓
+Geometry Extraction
+    ↓
+Engineering Rules
+    ↓
+Reinforcement Engine
+    ↓
+Detail Generator
+    ↓
+CAD/LISP Output
+أهم شيء تعمله الآن
+لا تبدأ بالذكاء الاصطناعي الكامل
+
+ابدأ تدريجيًا.
+
+الترتيب الصح
+STEP 1
+CAD Parser
+
+قراءة DXF/DWG.
+
+STEP 2
+Element Detection
+
+اكتشاف:
+
+beams
+slabs
+columns
+STEP 3
+Rule Engine
+
+تطبيق الكود.
+
+STEP 4
+Reinforcement Engine
+STEP 5
+Auto Detailing
+STEP 6
+AI Reasoning
+أقوى قرار ممكن تعمله
+Build Engineering DSL
+
+يعني لغة داخلية هندسية.
+
+مثال:
+
+BEAM B1
+WIDTH 25
+DEPTH 60
+SPAN 5
+BOTTOM 4T16
+TOP 2T12
+
+ثم تحولها إلى:
+
+CAD
+LISP
+PDF
+تفاصيل
+حسابات
+ده سر الأنظمة الهندسية الكبيرة
+
+مش AI فقط…
+
+بل:
+
+Structured Engineering Data
+أهم تقنية هتفرق معاك
+Hybrid AI Architecture
+
+يعني:
+
+Vision AI
++ Rule Engine
++ CAD Engine
++ Engineering Core
++ LLM
