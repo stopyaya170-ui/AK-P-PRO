@@ -1,0 +1,225 @@
+بناء الأساس المعماري الحقيقي للمشروع (Core Architecture)
+
+لأنك لو بدأت تضيف:
+
+AI
+CAD
+LISP
+Reinforcement
+Drawing Engines
+
+بدون Architecture قوي، المشروع هينهار بسرعة جدًا.
+
+أول مرحلة لازم تتنفذ الآن
+PHASE 1 — FOUNDATION ARCHITECTURE
+
+ودي أهم مرحلة في المشروع كله.
+
+المطلوب تنفيذه
+1) إعادة تنظيم المشروع بالكامل
+
+الهيكل المقترح:
+
+apps/
+  web/
+  admin/
+  api/
+
+packages/
+  ui/
+  shared/
+  auth/
+  database/
+  cad-engine/
+  drawing-engine/
+  engineering-core/
+  ai-engine/
+  prompt-engine/
+  code-generator/
+  lisp-engine/
+
+modules/
+  structural/
+  architectural/
+  cad-automation/
+  boq/
+  ai-assistant/
+2) بناء نظام Modules حقيقي
+
+كل تخصص يبقى مستقل:
+
+مثال:
+
+modules/structural/
+
+داخله:
+
+pages/
+components/
+services/
+engine/
+templates/
+validators/
+types/
+3) إنشاء CAD Automation Module
+
+وده أهم Module حاليًا.
+
+4) إنشاء AI Prompt Architecture
+
+بدل AI عشوائي.
+
+اعمل:
+
+User Prompt
+ -> Prompt Analyzer
+ -> Engineering Intent Detector
+ -> Rule Engine
+ -> Code Generator
+ -> Validator
+ -> Output Formatter
+5) إنشاء LISP Engine
+
+وده يكون مسؤول عن:
+
+توليد AutoLISP
+validation
+syntax checking
+command generation
+export
+أفضل خطوة بعد كده
+
+ابدأ بأول Feature قوية جدًا:
+
+AI AutoLISP Generator
+
+لأنها:
+
+مبهرة
+قوية
+مختلفة
+قابلة للبيع
+سهلة نسبيًا مقارنة بباقي الأنظمة
+الوصف (Prompt) اللي تبعته للمطور أو للـ AI Builder
+
+انسخه كما هو:
+
+Writing
+
+أريد بناء منصة هندسية احترافية تعتمد على الذكاء الاصطناعي وتكون Architecture قابلة للتوسع بشكل كبير.
+
+المشروع يجب أن يكون مبني بأسلوب Modular Monorepo Architecture وليس صفحات تقليدية.
+
+المطلوب:
+
+1- إعادة تنظيم المشروع إلى:
+
+apps/
+packages/
+modules/
+
+2- إنشاء Core Packages مستقلة:
+
+engineering-core
+cad-engine
+drawing-engine
+ai-engine
+lisp-engine
+prompt-engine
+ui
+shared
+auth
+database
+
+3- إنشاء Modules مستقلة لكل تخصص:
+
+structural
+architectural
+cad-automation
+boq
+ai-assistant
+
+4- كل Module يجب أن يحتوي على:
+
+pages
+components
+services
+engine
+templates
+validators
+schemas
+types
+
+5- إنشاء نظام AI Processing Pipeline كالتالي:
+
+User Prompt
+-> Prompt Analyzer
+-> Engineering Intent Detector
+-> Rule Engine
+-> Code Generator
+-> Validator
+-> Formatter
+-> Final Output
+
+6- إنشاء أول Feature احترافية باسم:
+
+AI AutoLISP Generator
+
+بحيث يستطيع المستخدم كتابة وصف هندسي باللغة الطبيعية مثل:
+
+"ارسم كمرة 25x60 مع التسليح والكانات"
+
+ويقوم النظام بـ:
+
+تحليل الطلب
+استخراج العناصر الهندسية
+بناء AutoLISP Logic
+توليد ملف LISP كامل
+عمل Syntax Validation
+إظهار Preview للكود
+إمكانية تحميل الملف مباشرة
+
+7- إنشاء UI احترافية جدًا تتضمن:
+
+Prompt Workspace
+AI Result Panel
+Live Code Preview
+Export System
+Generated Commands
+Validation Messages
+
+8- استخدام أفضل المعايير المعمارية:
+
+Clean Architecture
+Scalable Modular System
+Shared Design System
+Reusable Services
+Type-safe APIs
+Feature-based Structure
+
+9- التقنيات المطلوبة:
+
+Frontend:
+
+Next.js
+React
+TypeScript
+Tailwind
+Zustand
+TanStack Query
+
+Backend:
+
+NestJS أو Fastify
+PostgreSQL
+Redis
+
+10- يجب أن يكون المشروع مجهز مستقبليًا لدعم:
+
+Revit Automation
+Dynamo Scripts
+Python CAD Tools
+AI Drawing Analysis
+Auto Shop Drawings
+Smart Reinforcement Generation
+BIM AI Assistant

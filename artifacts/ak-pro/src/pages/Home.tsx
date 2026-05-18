@@ -1,12 +1,12 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
-import { Hexagon, Activity, Cpu, Layers, Video, ArrowRight, ScanLine, FileText, ChevronRight } from "lucide-react";
+import { Hexagon, Activity, Cpu, Layers, Video, ArrowRight, ScanLine, FileText, ChevronRight, Calculator, Code2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
-const FEATURE_ICONS = [Cpu, ScanLine, Video, Activity, Layers, FileText];
-const FEATURE_HREFS = ["/ai-tools", "/image-analyzer", "/video-studio", "/live-architect", "/ai-tools", "/drawings"];
-const STATS_VALUES = ["GPT-5", "< 1s", "8", "∞"];
+const FEATURE_ICONS = [Cpu, ScanLine, Video, Activity, Calculator, Code2, Layers, FileText];
+const FEATURE_HREFS = ["/ai-tools", "/image-analyzer", "/video-studio", "/live-architect", "/structural", "/cad-automation", "/image-studio", "/drawings"];
+const STATS_VALUES = ["GPT-5", "< 1s", "10", "∞"];
 
 const STEPS = ["01", "02", "03"];
 
@@ -18,8 +18,10 @@ export default function Home() {
     { icon: FEATURE_ICONS[1], titleKey: "feat_image_analysis" as const,   descKey: "feat_image_analysis_desc" as const,   href: FEATURE_HREFS[1] },
     { icon: FEATURE_ICONS[2], titleKey: "feat_cinematic" as const,        descKey: "feat_cinematic_desc" as const,        href: FEATURE_HREFS[2] },
     { icon: FEATURE_ICONS[3], titleKey: "feat_voice" as const,            descKey: "feat_voice_desc" as const,            href: FEATURE_HREFS[3] },
-    { icon: FEATURE_ICONS[4], titleKey: "feat_boq" as const,              descKey: "feat_boq_desc" as const,              href: FEATURE_HREFS[4] },
-    { icon: FEATURE_ICONS[5], titleKey: "feat_drawings" as const,         descKey: "feat_drawings_desc" as const,         href: FEATURE_HREFS[5] },
+    { icon: FEATURE_ICONS[4], titleKey: "feat_structural" as const,       descKey: "feat_structural_desc" as const,       href: FEATURE_HREFS[4] },
+    { icon: FEATURE_ICONS[5], titleKey: "feat_cad_auto" as const,         descKey: "feat_cad_auto_desc" as const,         href: FEATURE_HREFS[5] },
+    { icon: FEATURE_ICONS[6], titleKey: "feat_boq" as const,              descKey: "feat_boq_desc" as const,              href: FEATURE_HREFS[6] },
+    { icon: FEATURE_ICONS[7], titleKey: "feat_drawings" as const,         descKey: "feat_drawings_desc" as const,         href: FEATURE_HREFS[7] },
   ];
 
   const STAT_LABEL_KEYS = ["stat_ai_engine", "stat_response_time", "stat_modules", "stat_iterations"] as const;

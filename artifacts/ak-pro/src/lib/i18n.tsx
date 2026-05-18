@@ -239,6 +239,17 @@ const AR = {
   proj_cancel: "إلغاء",
   proj_create_btn: "إنشاء المشروع",
 
+  // Engineering Nav
+  nav_engineering: "الهندسة",
+  nav_structural: "الإنشائي",
+  nav_cad_automation: "أتمتة CAD",
+
+  // Home — new engineering features
+  feat_structural: "محرك الإنشائي",
+  feat_structural_desc: "تصميم الكمرات والبلاطات والأعمدة والأساسات بالكودات الهندسية المصرية والأمريكية والأوروبية.",
+  feat_cad_auto: "استوديو أتمتة CAD",
+  feat_cad_auto_desc: "ولّد AutoLISP وVBA وPython Scripts لـ AutoCAD وRevit بوصف طبيعي باللغة العربية.",
+
   // Settings
   set_title: "الإعدادات",
   set_desc: "تخصيص تجربة AK P-PRO™ الخاصة بك",
@@ -329,6 +340,17 @@ const EN: typeof AR = {
   step2_desc: "Generate designs, analyze images, produce BOQs, and create cinematic visualizations — all in one unified workspace.",
   step3_title: "Export & Deliver",
   step3_desc: "Download technical drawings, BOQ tables, rendered visuals, and design reports ready for client presentation.",
+  // Engineering Nav
+  nav_engineering: "Engineering",
+  nav_structural: "Structural",
+  nav_cad_automation: "CAD Automation",
+
+  // Home — new engineering features
+  feat_structural: "Structural Engine",
+  feat_structural_desc: "Design beams, slabs, columns, and footings using Egyptian, American and European structural codes.",
+  feat_cad_auto: "CAD Automation Studio",
+  feat_cad_auto_desc: "Generate AutoLISP, VBA, and Python Scripts for AutoCAD and Revit from natural language descriptions.",
+
   ai_new_session: "New Session",
   ai_no_sessions: "No sessions yet.",
   ai_console: "AI Architect Console",
