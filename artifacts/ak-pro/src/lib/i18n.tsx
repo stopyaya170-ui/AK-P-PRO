@@ -244,6 +244,11 @@ const AR = {
   nav_structural: "الإنشائي",
   nav_lisp_generator: "مولد AutoLISP",
   nav_cad_automation: "أتمتة CAD",
+  nav_boq: "جداول الكميات",
+
+  // Home — LISP feature card
+  feat_lisp: "مولد AutoLISP",
+  feat_lisp_desc: "ولّد كود AutoLISP وVBA وDynamo وPython من وصف هندسي باللغة الطبيعية مع Pipeline مرئي كامل.",
 
   // Home — new engineering features
   feat_structural: "محرك الإنشائي",
@@ -346,6 +351,11 @@ const EN: typeof AR = {
   nav_structural: "Structural",
   nav_lisp_generator: "AutoLISP Generator",
   nav_cad_automation: "CAD Automation",
+  nav_boq: "Bill of Quantities",
+
+  // Home — LISP feature card
+  feat_lisp: "AutoLISP Generator",
+  feat_lisp_desc: "Generate AutoLISP, VBA, Dynamo, and Python code from natural-language engineering descriptions with a live pipeline.",
 
   // Home — new engineering features
   feat_structural: "Structural Engine",

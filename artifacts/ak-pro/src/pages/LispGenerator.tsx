@@ -266,6 +266,116 @@ function LispHighlight({ code }: { code: string }) {
   );
 }
 
+// ─── Script Types ────────────────────────────────────────────────────────────
+interface ScriptTypeConfig {
+  id: string;
+  nameEn: string;
+  nameAr: string;
+  ext: string;
+  badge: string;
+  color: string;
+  icon: React.ElementType;
+  langLabel: string;
+  filenamePrefix: string;
+}
+
+const SCRIPT_TYPES: ScriptTypeConfig[] = [
+  { id: "autolisp",    nameEn: "AutoLISP",      nameAr: "أوتوليسب",     ext: ".lsp", badge: "AutoCAD",  color: "#C9A227", icon: Code2,     langLabel: "AUTOLISP", filenamePrefix: "draw" },
+  { id: "vba",         nameEn: "VBA Macro",     nameAr: "ماكرو VBA",    ext: ".bas", badge: "AutoCAD",  color: "#217346", icon: FileCode,  langLabel: "VBA",      filenamePrefix: "macro" },
+  { id: "python",      nameEn: "Python CAD",    nameAr: "بايثون CAD",   ext: ".py",  badge: "pyautocad",color: "#3776AB", icon: Terminal,  langLabel: "PYTHON",   filenamePrefix: "script" },
+  { id: "dynamo",      nameEn: "Dynamo",        nameAr: "دينامو",       ext: ".dyn", badge: "Revit",    color: "#4285F4", icon: Cpu,       langLabel: "DYNAMO",   filenamePrefix: "dynamo" },
+  { id: "grasshopper", nameEn: "Grasshopper",   nameAr: "جراسهوبر",    ext: ".ghx", badge: "Rhino",    color: "#87A646", icon: Layers,    langLabel: "GH",       filenamePrefix: "gh" },
+];
+
+function buildSystemPrompt(scriptType: ScriptTypeConfig, userPrompt: string, elementId: string): string {
+  const element = ELEMENT_TEMPLATES.find(t => t.id === elementId);
+  const elementName = element?.nameEn ?? elementId;
+
+  const base = `You are an expert ${scriptType.nameEn} developer for structural engineering CAD automation.
+Generate COMPLETE, FUNCTIONAL ${scriptType.nameEn} code for: ${userPrompt}
+Element type: ${elementName}`;
+
+  if (scriptType.id === "autolisp") {
+    return `${base}
+
+STRICT REQUIREMENTS:
+1. Define the command with (defun c:CMDNAME () ...) — pick a short descriptive name
+2. Create layers: AXES=7, CONCRETE=3, REBAR=2, DIMENSIONS=5, TEXT=7
+3. Use (command "LAYER" ...) for layer management
+4. Draw the element with LINE/PLINE/CIRCLE/HATCH/DIMLINEAR/TEXT
+5. Label reinforcement bars with proper notation (⌀16, ⌀8@150)
+6. End with (princ) for silent return — comment every block with ;
+
+After the code block, provide:
+{"commandName":"CMD","commands":["LINE","PLINE"],"layers":["AXES","REBAR"],"filename":"draw_${elementId}.lsp","intentSummary":"...","engineRules":["..."]}`;
+  }
+
+  if (scriptType.id === "vba") {
+    return `${base}
+
+STRICT REQUIREMENTS:
+1. Use Sub DrawElement() ... End Sub pattern
+2. Use AutoCAD COM interface: Dim acApp As AcadApplication, acDoc As AcadDocument
+3. Add layers with acDoc.Layers.Add() and set colors
+4. Draw using AcadModelSpace methods (AddLine, AddPolyline, AddCircle, etc.)
+5. Add dimensions and text annotations
+6. Comment every block with ' VBA comments
+7. Include proper error handling with On Error GoTo
+
+After the code block, provide:
+{"commandName":"DrawElement","commands":["AddLine","AddPolyline","AddCircle"],"layers":["AXES","REBAR","DIMENSIONS"],"filename":"macro_${elementId}.bas","intentSummary":"...","engineRules":["..."]}`;
+  }
+
+  if (scriptType.id === "python") {
+    return `${base}
+
+STRICT REQUIREMENTS:
+1. Use pyautocad: from pyautocad import Autocad, APoint
+2. Start with: acad = Autocad(create_if_not_exists=True)
+3. Create layers, draw elements using acad.model.AddLine/AddPolyline/AddCircle
+4. Add reinforcement notation as text entities
+5. Add dimensions using acad.model.AddDimAligned
+6. Comment every section with # Python comments
+7. Use proper engineering math (beam depth, cover, bar positions)
+
+After the code block, provide:
+{"commandName":"run()","commands":["AddLine","AddPolyline","AddText"],"layers":["AXES","REBAR","DIM"],"filename":"script_${elementId}.py","intentSummary":"...","engineRules":["..."]}`;
+  }
+
+  if (scriptType.id === "dynamo") {
+    return `${base}
+
+Generate a Dynamo Python Script (runs inside Dynamo/Revit). Requirements:
+1. Import: import clr, from Autodesk.Revit.DB import *
+2. Access doc via: doc = DocumentManager.Instance.CurrentDBDocument
+3. Create structural elements using Revit API (FamilyInstance, StructuralType, etc.)
+4. Use Transaction for all DB modifications
+5. Output: OUT = [result_list]
+6. Add # comments for every logical section
+7. Focus on: creating ${elementName} family instances with proper parameters
+
+After the code block, provide:
+{"commandName":"DynamoNode","commands":["FamilyInstance.Create","Transaction","FilteredElementCollector"],"layers":["Structural","Reinforcement"],"filename":"dynamo_${elementId}.dyn","intentSummary":"...","engineRules":["..."]}`;
+  }
+
+  if (scriptType.id === "grasshopper") {
+    return `${base}
+
+Generate a Grasshopper C# Script Component. Requirements:
+1. Use standard GH imports: using Rhino.Geometry; using Grasshopper.Kernel;
+2. Create geometry: curves, surfaces, breps for the structural element
+3. Add reinforcement as line/curve geometry
+4. Return geometry in the output list
+5. Comment every section // C# comments
+6. Define proper cross-sections and reinforcement positions geometrically
+
+After the code block, provide:
+{"commandName":"GH_Component","commands":["AddLine","Brep","CreateExtrusion"],"layers":["Structure","Rebar","Section"],"filename":"gh_${elementId}.ghx","intentSummary":"...","engineRules":["..."]}`;
+  }
+
+  return base;
+}
+
 // ─── Main Component ───────────────────────────────────────────────────────────
 const INITIAL_STAGES: PipelineStage[] = [
   { id: "analyze",    labelAr: "تحليل الطلب",        labelEn: "Prompt Analyzer",       icon: Search,       color: "#60a5fa", status: "idle" },
@@ -290,6 +400,7 @@ export default function LispGenerator() {
   const { lang, isRTL } = useI18n();
   const [prompt, setPrompt] = useState("");
   const [activeTemplate, setActiveTemplate] = useState<string>("beam");
+  const [activeScriptType, setActiveScriptType] = useState<string>("autolisp");
   const [stages, setStages] = useState<PipelineStage[]>(INITIAL_STAGES);
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState<GenerationResult | null>(null);
@@ -299,6 +410,7 @@ export default function LispGenerator() {
   const [pipelineLog, setPipelineLog] = useState<string[]>([]);
 
   const currentTemplate = ELEMENT_TEMPLATES.find(t => t.id === activeTemplate) ?? ELEMENT_TEMPLATES[0];
+  const currentScriptType = SCRIPT_TYPES.find(s => s.id === activeScriptType) ?? SCRIPT_TYPES[0];
 
   const updateStage = (id: string, update: Partial<PipelineStage>) => {
     setStages(prev => prev.map(s => s.id === id ? { ...s, ...update } : s));
@@ -338,28 +450,9 @@ export default function LispGenerator() {
 
       // Stage 4: Code Generation
       updateStage("generate", { status: "running" });
-      setPipelineLog(p => [...p, "► Generating AutoLISP code..."]);
+      setPipelineLog(p => [...p, `► Generating ${currentScriptType.nameEn} code...`]);
 
-      const systemPrompt = `You are an expert AutoLISP programmer for AutoCAD, specializing in structural engineering drawings.
-
-Generate COMPLETE, FUNCTIONAL AutoLISP (.lsp) code for: ${userPrompt}
-
-STRICT REQUIREMENTS:
-1. Define the command with (defun c:CMDNAME () ...) — choose a short descriptive name
-2. Create layers with proper colors: AXES=7, CONCRETE=3, REBAR=2, DIMENSIONS=5, TEXT=7
-3. Use (command "LAYER" "NEW" ... "COLOR" ... "SET" ...) for layer management  
-4. Draw the structural element with proper AutoCAD commands (LINE, PLINE, CIRCLE, HATCH, etc.)
-5. Add reinforcement bars using circles/lines with proper representation
-6. Add dimensions using (command "DIM" ...) or "DIMLINEAR"
-7. Add text labels for bar sizes (⌀16, ⌀8@150, etc.)
-8. End with (princ) for silent return
-9. Comment every section with ; comments
-10. Include all necessary getpoint/getreal inputs OR use default values
-
-IMPORTANT: Generate REAL functional code, not pseudocode. The code must work in AutoCAD.
-
-After the code block, provide a JSON object:
-{"commandName":"CMD","commands":["LINE","PLINE","CIRCLE","HATCH","DIMLINEAR","TEXT"],"layers":["AXES","CONCRETE","REBAR","DIMENSIONS","TEXT"],"filename":"draw_${activeTemplate}.lsp","intentSummary":"Brief engineering description","engineRules":["Rule 1","Rule 2","Rule 3"]}`;
+      const systemPrompt = buildSystemPrompt(currentScriptType, userPrompt, activeTemplate);
 
       const base = import.meta.env.BASE_URL.replace(/\/$/, "");
       const convRes = await fetch(`${base}/api/openai/conversations`, {
@@ -391,7 +484,7 @@ After the code block, provide a JSON object:
       }
 
       updateStage("generate", { status: "done", output: `Code: ${(full.match(/\n/g)?.length ?? 0) + 1} lines` });
-      setPipelineLog(p => [...p, `✓ Generated ${(full.match(/\n/g)?.length ?? 0) + 1} lines of AutoLISP code`]);
+      setPipelineLog(p => [...p, `✓ Generated ${(full.match(/\n/g)?.length ?? 0) + 1} lines of ${currentScriptType.nameEn} code`]);
 
       // Stage 5: Validate
       updateStage("validate", { status: "running" });
@@ -402,7 +495,7 @@ After the code block, provide a JSON object:
       const rawCode = codeMatch?.[1] ?? full.replace(/```[\w-]*\n?/g, "").replace(/```\n?/g, "");
 
       const jsonMatch = full.match(/\{[\s\S]*?"commandName"[\s\S]*?\}/);
-      let meta = { commandName: "DRAW", commands: [], layers: [], filename: `draw_${activeTemplate}.lsp`, intentSummary: "", engineRules: [] };
+      let meta = { commandName: "DRAW", commands: [], layers: [], filename: `${currentScriptType.filenamePrefix}_${activeTemplate}${currentScriptType.ext}`, intentSummary: "", engineRules: [] };
       if (jsonMatch) {
         try { meta = { ...meta, ...JSON.parse(jsonMatch[0]) }; } catch {}
       }
@@ -458,12 +551,14 @@ After the code block, provide a JSON object:
 
   const downloadLsp = () => {
     if (!result) return;
-    const header = `;;; ═══════════════════════════════════════════
-;;; AK P-PRO™ — AI AutoLISP Generator
-;;; Generated: ${new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
-;;; Prompt: ${prompt}
-;;; Command: (c:${result.commandName})
-;;; ═══════════════════════════════════════════\n\n`;
+    const commentChar = currentScriptType.id === "vba" ? "' " : currentScriptType.id === "python" || currentScriptType.id === "dynamo" ? "# " : currentScriptType.id === "grasshopper" ? "// " : ";;; ";
+    const header = `${commentChar}══════════════════════════════════════════════
+${commentChar}AK P-PRO™ — AI ${currentScriptType.nameEn} Generator
+${commentChar}Generated: ${new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
+${commentChar}Prompt: ${prompt}
+${commentChar}Command: ${result.commandName}
+${commentChar}Platform: ${currentScriptType.badge}
+${commentChar}══════════════════════════════════════════════\n\n`;
     const blob = new Blob([header + result.code], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -498,7 +593,7 @@ After the code block, provide a JSON object:
             </div>
             <div>
               <h1 style={{ fontSize: 14, fontWeight: 800, letterSpacing: "0.06em", color: "hsl(var(--foreground))" }}>
-                AI AUTOLISP GENERATOR
+                AI {currentScriptType.nameEn.toUpperCase()} GENERATOR
                 <span style={{ fontSize: 9, color: "hsl(var(--primary))", verticalAlign: "super", marginInlineStart: 4 }}>™</span>
               </h1>
               <p style={{ fontSize: 11, color: "hsl(var(--muted-foreground))" }}>
@@ -536,6 +631,37 @@ After the code block, provide a JSON object:
 
           {/* ── Left: Input workspace ──────────────── */}
           <div style={{ width: 380, flexShrink: 0, display: "flex", flexDirection: "column", borderInlineEnd: "1px solid rgba(255,255,255,0.06)", overflow: "hidden" }}>
+
+            {/* Script Type Selector */}
+            <div style={{ padding: "12px 16px 10px", borderBottom: "1px solid rgba(255,255,255,0.05)", flexShrink: 0 }}>
+              <p style={{ fontSize: 11, fontWeight: 700, color: "hsl(var(--primary))", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>
+                {lang === "ar" ? "نوع السكريبت" : "SCRIPT TYPE"}
+              </p>
+              <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+                {SCRIPT_TYPES.map(st => {
+                  const Icon = st.icon;
+                  const isActive = activeScriptType === st.id;
+                  return (
+                    <button
+                      key={st.id}
+                      onClick={() => { setActiveScriptType(st.id); setResult(null); setValidations([]); setStages(INITIAL_STAGES.map(s => ({ ...s, status: "idle" }))); setPipelineLog([]); }}
+                      style={{
+                        display: "flex", alignItems: "center", gap: 5, padding: "5px 10px",
+                        borderRadius: 8, cursor: "pointer", fontSize: 11, fontWeight: 600,
+                        background: isActive ? `${st.color}18` : "rgba(255,255,255,0.04)",
+                        border: isActive ? `1.5px solid ${st.color}60` : "1px solid rgba(255,255,255,0.07)",
+                        color: isActive ? st.color : "hsl(var(--muted-foreground))",
+                        transition: "all 0.15s",
+                      }}
+                    >
+                      <Icon style={{ width: 11, height: 11 }} />
+                      {lang === "ar" ? st.nameAr : st.nameEn}
+                      <span style={{ fontSize: 9, opacity: 0.6, marginInlineStart: 2 }}>{st.badge}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             {/* Element templates */}
             <div style={{ padding: "14px 16px 10px", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
