@@ -242,6 +242,7 @@ const AR = {
   // Engineering Nav
   nav_engineering: "الهندسة",
   nav_structural: "الإنشائي",
+  nav_reinforcement_viewer: "عارض التسليح",
   nav_lisp_generator: "مولد AutoLISP",
   nav_cad_automation: "أتمتة CAD",
   nav_boq: "جداول الكميات",
@@ -349,6 +350,7 @@ const EN: typeof AR = {
   // Engineering Nav
   nav_engineering: "Engineering",
   nav_structural: "Structural",
+  nav_reinforcement_viewer: "Rebar Viewer",
   nav_lisp_generator: "AutoLISP Generator",
   nav_cad_automation: "CAD Automation",
   nav_boq: "Bill of Quantities",

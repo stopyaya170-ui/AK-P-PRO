@@ -40,11 +40,12 @@ export function Navbar() {
     {
       key: "nav_engineering", icon: Wrench,
       children: [
-        { key: "nav_structural",     href: "/structural",     icon: Calculator },
-        { key: "nav_lisp_generator", href: "/lisp-generator", icon: Zap },
-        { key: "nav_cad_automation", href: "/cad-automation", icon: Code2 },
-        { key: "nav_boq",            href: "/boq",            icon: ClipboardList },
-        { key: "nav_drawings",       href: "/drawings",       icon: FileText },
+        { key: "nav_structural",            href: "/structural",            icon: Calculator },
+        { key: "nav_reinforcement_viewer",  href: "/reinforcement-viewer",  icon: Layers },
+        { key: "nav_lisp_generator",        href: "/lisp-generator",        icon: Zap },
+        { key: "nav_cad_automation",        href: "/cad-automation",        icon: Code2 },
+        { key: "nav_boq",                   href: "/boq",                   icon: ClipboardList },
+        { key: "nav_drawings",              href: "/drawings",              icon: FileText },
       ],
     },
     { key: "nav_video_studio", href: "/video-studio", icon: Video },
