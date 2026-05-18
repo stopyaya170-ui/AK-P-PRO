@@ -2,7 +2,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Image, Loader2, Download, Sparkles, ChevronRight, X, Zap, Star, Eye,
+  Image, Loader2, Download, Sparkles, ChevronRight, X, Zap, Star, Eye, AlertTriangle,
 } from "lucide-react";
 import { useGenerateOpenaiImage, useGenerateGeminiImage } from "@workspace/api-client-react";
 import { useI18n } from "@/lib/i18n";
@@ -249,8 +249,27 @@ export default function ImageStudio() {
               </div>
 
               {error && (
-                <div style={{ padding: "10px 14px", borderRadius: 8, background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)", color: "#ef4444", fontSize: 12, marginBottom: 12 }}>
-                  {error}
+                <div style={{
+                  padding: "12px 14px",
+                  borderRadius: 12,
+                  background: "rgba(239,68,68,0.08)",
+                  border: "1px solid rgba(239,68,68,0.28)",
+                  boxShadow: "0 2px 12px rgba(239,68,68,0.08)",
+                  marginBottom: 14,
+                  display: "flex",
+                  gap: 10,
+                  alignItems: "flex-start",
+                }}>
+                  <div style={{
+                    width: 26, height: 26, borderRadius: 7, flexShrink: 0,
+                    background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.25)",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                  }}>
+                    <AlertTriangle style={{ width: 13, height: 13, color: "#f87171" }} />
+                  </div>
+                  <p style={{ fontSize: 12.5, color: "rgba(248,113,113,0.88)", lineHeight: 1.6, paddingTop: 3 }}>
+                    {error}
+                  </p>
                 </div>
               )}
 

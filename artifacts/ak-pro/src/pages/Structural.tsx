@@ -692,16 +692,33 @@ ${"=".repeat(60)}\n\n`;
             ))}
           </div>
 
-          <div style={{ padding: "0 14px 14px" }}>
-            <div style={{ padding: "10px 12px", borderRadius: 10, background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.15)" }}>
-              <div style={{ display: "flex", gap: 6, alignItems: "flex-start" }}>
-                <AlertCircle style={{ width: 12, height: 12, color: "#ef4444", flexShrink: 0, marginTop: 2 }} />
-                <p style={{ fontSize: 11, color: "rgba(239,68,68,0.8)", lineHeight: 1.5 }}>
-                  {lang === "ar"
-                    ? "النتائج للاسترشاد فقط. يجب مراجعة مهندس مسؤول قبل التنفيذ."
-                    : "Results are for reference only. Always verify with a licensed engineer before construction."
-                  }
-                </p>
+          <div style={{ padding: "0 14px 16px", marginTop: 8 }}>
+            <div style={{
+              padding: "12px 14px",
+              borderRadius: 12,
+              background: "rgba(239,68,68,0.08)",
+              border: "1px solid rgba(239,68,68,0.28)",
+              boxShadow: "0 2px 12px rgba(239,68,68,0.08)",
+            }}>
+              <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                <div style={{
+                  width: 28, height: 28, borderRadius: 8, flexShrink: 0,
+                  background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.25)",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                }}>
+                  <AlertCircle style={{ width: 14, height: 14, color: "#f87171" }} />
+                </div>
+                <div>
+                  <p style={{ fontSize: 11, fontWeight: 700, color: "#f87171", marginBottom: 4, letterSpacing: "0.04em", textTransform: "uppercase" }}>
+                    {lang === "ar" ? "تنبيه هام" : "Important Notice"}
+                  </p>
+                  <p style={{ fontSize: 12, color: "rgba(248,113,113,0.85)", lineHeight: 1.65, fontWeight: 400 }}>
+                    {lang === "ar"
+                      ? "النتائج للاسترشاد فقط. يجب مراجعة مهندس مسؤول قبل التنفيذ."
+                      : "Results are for reference only. Always verify with a licensed engineer before construction."
+                    }
+                  </p>
+                </div>
               </div>
             </div>
           </div>

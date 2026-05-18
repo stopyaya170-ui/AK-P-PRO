@@ -5,7 +5,7 @@ import {
   FileSpreadsheet, Download, Copy, Check, Loader2, ChevronRight,
   Plus, Trash2, RefreshCw, Printer, BarChart3, Package,
   Layers, Cpu, Zap, CheckCircle2, ClipboardList, Building2,
-  MapPin, Ruler, Settings2,
+  MapPin, Ruler, Settings2, AlertTriangle,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
@@ -738,12 +738,36 @@ After all sections, provide a GRAND TOTAL summary.`;
                   </div>
 
                   {/* Disclaimer */}
-                  <p style={{ fontSize: 11, color: "hsl(var(--muted-foreground))", marginTop: 16, lineHeight: 1.5, padding: "10px 14px", borderRadius: 8, background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}>
-                    {lang === "ar"
-                      ? "⚠ هذا الجدول تقديري مولّد بالذكاء الاصطناعي. الأسعار مبنية على متوسطات السوق المصري 2024/2025. يجب مراجعة الكميات والأسعار من مهندس متخصص قبل أي قرار مالي."
-                      : "⚠ This BOQ is an AI-generated estimate. Prices are based on 2024/2025 market averages. Quantities and rates must be reviewed by a qualified engineer before any financial decision."
-                    }
-                  </p>
+                  <div style={{
+                    marginTop: 20,
+                    padding: "14px 16px",
+                    borderRadius: 14,
+                    background: "rgba(239,68,68,0.07)",
+                    border: "1px solid rgba(239,68,68,0.28)",
+                    boxShadow: "0 2px 16px rgba(239,68,68,0.07)",
+                  }}>
+                    <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+                      <div style={{
+                        width: 32, height: 32, borderRadius: 9, flexShrink: 0,
+                        background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.25)",
+                        display: "flex", alignItems: "center", justifyContent: "center",
+                        marginTop: 1,
+                      }}>
+                        <AlertTriangle style={{ width: 15, height: 15, color: "#f87171" }} />
+                      </div>
+                      <div>
+                        <p style={{ fontSize: 11, fontWeight: 700, color: "#f87171", marginBottom: 5, letterSpacing: "0.05em", textTransform: "uppercase" }}>
+                          {lang === "ar" ? "تقدير أولي — مراجعة مطلوبة" : "AI Estimate — Review Required"}
+                        </p>
+                        <p style={{ fontSize: 12.5, color: "rgba(248,113,113,0.82)", lineHeight: 1.7, fontWeight: 400 }}>
+                          {lang === "ar"
+                            ? "هذا الجدول تقديري مولّد بالذكاء الاصطناعي. الأسعار مبنية على متوسطات السوق المصري 2024/2025. يجب مراجعة الكميات والأسعار من مهندس متخصص قبل أي قرار مالي."
+                            : "This BOQ is an AI-generated estimate. Prices are based on 2024/2025 market averages. Quantities and rates must be reviewed by a qualified engineer before any financial decision."
+                          }
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
