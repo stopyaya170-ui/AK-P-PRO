@@ -287,93 +287,176 @@ const SCRIPT_TYPES: ScriptTypeConfig[] = [
   { id: "grasshopper", nameEn: "Grasshopper",   nameAr: "جراسهوبر",    ext: ".ghx", badge: "Rhino",    color: "#87A646", icon: Layers,    langLabel: "GH",       filenamePrefix: "gh" },
 ];
 
-function buildSystemPrompt(scriptType: ScriptTypeConfig, userPrompt: string, elementId: string): string {
+function buildSystemPrompt(scriptType: ScriptTypeConfig, elementId: string): string {
   const element = ELEMENT_TEMPLATES.find(t => t.id === elementId);
   const elementName = element?.nameEn ?? elementId;
 
-  const base = `You are an expert ${scriptType.nameEn} developer for structural engineering CAD automation.
-Generate COMPLETE, FUNCTIONAL ${scriptType.nameEn} code for: ${userPrompt}
-Element type: ${elementName}`;
-
   if (scriptType.id === "autolisp") {
-    return `${base}
+    return `You are an expert AutoLISP developer specializing in structural engineering CAD automation for AutoCAD.
 
-STRICT REQUIREMENTS:
-1. Define the command with (defun c:CMDNAME () ...) — pick a short descriptive name
-2. Create layers: AXES=7, CONCRETE=3, REBAR=2, DIMENSIONS=5, TEXT=7
-3. Use (command "LAYER" ...) for layer management
-4. Draw the element with LINE/PLINE/CIRCLE/HATCH/DIMLINEAR/TEXT
-5. Label reinforcement bars with proper notation (⌀16, ⌀8@150)
-6. End with (princ) for silent return — comment every block with ;
+Your task: generate COMPLETE, IMMEDIATELY EXECUTABLE AutoLISP code for the user's structural engineering request.
 
-After the code block, provide:
-{"commandName":"CMD","commands":["LINE","PLINE"],"layers":["AXES","REBAR"],"filename":"draw_${elementId}.lsp","intentSummary":"...","engineRules":["..."]}`;
+MANDATORY CODE STRUCTURE:
+1. Start with a file header comment block (;;; lines)
+2. Define the command using (defun c:CMDNAME ( / local-vars ) ...)
+3. The command name must be short and descriptive (e.g. c:SLABBOT, c:BEAMREBAR)
+4. End with (princ) for silent exit
+
+LAYER SETUP (ALWAYS include this exact pattern):
+(command "._LAYER" "M" "AXES" "C" "7" "AXES" "")
+(command "._LAYER" "M" "CONCRETE" "C" "3" "CONCRETE" "")
+(command "._LAYER" "M" "REBAR" "C" "1" "REBAR" "")
+(command "._LAYER" "M" "REBAR-TOP" "C" "1" "REBAR-TOP" "")
+(command "._LAYER" "M" "REBAR-BOT" "C" "2" "REBAR-BOT" "")
+(command "._LAYER" "M" "DIM" "C" "5" "DIM" "")
+(command "._LAYER" "M" "TEXT-REBAR" "C" "4" "TEXT-REBAR" "")
+
+REINFORCEMENT BARS — CRITICAL RULES:
+- NEVER draw reinforcement as plain LINE or PLINE on layer 0
+- Each rebar line MUST be drawn on the "REBAR", "REBAR-TOP", or "REBAR-BOT" layer
+- Set the layer with (command "._LAYER" "S" "REBAR-BOT" "") before drawing bottom bars
+- Set the layer with (command "._LAYER" "S" "REBAR-TOP" "") before drawing top bars
+- Use (command "._PLINE" pt1 pt2 "") for each bar — polylines, not lines
+- For rebar marks at endpoints, draw a small circle: (command "._CIRCLE" pt radius "")
+- After drawing each bar group, add a TEXT label with notation (e.g. "5Ø16" or "Ø10@200")
+
+TEXT LABELS FOR BARS:
+(command "._LAYER" "S" "TEXT-REBAR" "")
+(command "._TEXT" insertion-pt height 0 "5Ø16 BOT")
+(command "._TEXT" insertion-pt height 0 "Ø10@200 TOP")
+
+CONCRETE OUTLINE:
+- Draw the section outline on CONCRETE layer using PLINE
+- Apply hatch: (command "._HATCH" "P" "AR-CONC" scale angle "" pt "" "")
+
+DIMENSIONS:
+(command "._LAYER" "S" "DIM" "")
+(command "._DIMLINEAR" pt1 pt2 dim-pt "")
+(command "._DIMLINEAR" pt3 pt4 dim-pt "")
+
+ELEMENT-SPECIFIC RULES for ${elementName.toUpperCase()}:
+${elementId === "slab" ? `- Draw a 2D cross-section of the slab (typical width 1000mm)
+- Concrete outline: rectangle representing slab thickness (e.g. 200mm thick, 1000mm wide)
+- Bottom reinforcement mesh: draw parallel horizontal lines at spacing (e.g. Ø12@200) inside the section near bottom, on REBAR-BOT layer
+- Top reinforcement mesh: draw parallel horizontal lines at spacing (e.g. Ø12@200) inside the section near top, on REBAR-TOP layer
+- Cover: 25mm top and bottom — offset bars from edges accordingly
+- Add bar marks at left edge (small circles radius 6mm)
+- Label: "Ø12@200 BOT (LOWER MESH)" and "Ø12@200 TOP (UPPER MESH)"
+- Draw stirrups/ties as closed plines connecting top/bottom mesh` : ""}
+${elementId === "beam" ? `- Draw elevation + cross-section views
+- Bottom bars: 3-5 main rebar lines near bottom face on REBAR-BOT
+- Top bars: 2-3 hanger bars near top face on REBAR-TOP
+- Stirrups: closed rectangles at regular spacing on REBAR layer
+- Label all bar sizes with notation e.g. 5Ø16` : ""}
+${elementId === "column" ? `- Draw plan cross-section
+- Longitudinal bars: circles for bar positions on REBAR layer
+- Ties/stirrups: closed rectangles on REBAR layer
+- Label: nØdiam notation` : ""}
+${elementId === "footing" ? `- Draw cross-section + plan
+- Bottom mesh: two layers of bars (X and Y direction) on REBAR-BOT
+- Top mat if needed on REBAR-TOP
+- Column starter bars on REBAR layer` : ""}
+${elementId === "stair" ? `- Draw stair flight cross-section
+- Main bars parallel to flight on REBAR-BOT
+- Distribution bars perpendicular on REBAR layer
+- Top bars at supports on REBAR-TOP` : ""}
+${elementId === "wall" ? `- Draw wall cross-section (elevation)
+- Vertical bars both faces on REBAR layer
+- Horizontal bars both faces
+- Ties connecting faces on REBAR layer` : ""}
+
+VARIABLE SETUP (use setq for all coordinates):
+(setq origin (list 0.0 0.0 0.0))
+(setq width 1000.0)   ; adapt to element
+(setq depth 200.0)    ; adapt to element
+(setq cover 25.0)
+(setq bar-dia 12.0)
+(setq bar-spacing 200.0)
+
+IMPORTANT:
+- Output ONLY the raw .lsp code — NO markdown fences, no explanation before the code
+- After the code, on a new line with NO blank line, output exactly one JSON object:
+{"commandName":"CMDNAME","commands":["LAYER","PLINE","CIRCLE","TEXT","DIMLINEAR","HATCH"],"layers":["AXES","CONCRETE","REBAR","REBAR-TOP","REBAR-BOT","DIM","TEXT-REBAR"],"filename":"draw_${elementId}.lsp","intentSummary":"Full structural reinforcement drawing for ${elementName}","engineRules":["ECP 203 bar cover 25mm","Bottom mesh on REBAR-BOT layer","Top mesh on REBAR-TOP layer","Bar notation Ø-diam@spacing","Balanced parentheses throughout"]}`;
   }
 
   if (scriptType.id === "vba") {
-    return `${base}
+    return `You are an expert AutoCAD VBA developer for structural engineering.
+Generate COMPLETE, EXECUTABLE VBA macro code for AutoCAD.
 
-STRICT REQUIREMENTS:
-1. Use Sub DrawElement() ... End Sub pattern
-2. Use AutoCAD COM interface: Dim acApp As AcadApplication, acDoc As AcadDocument
-3. Add layers with acDoc.Layers.Add() and set colors
-4. Draw using AcadModelSpace methods (AddLine, AddPolyline, AddCircle, etc.)
-5. Add dimensions and text annotations
-6. Comment every block with ' VBA comments
-7. Include proper error handling with On Error GoTo
+RULES:
+1. Sub DrawElement() ... End Sub — use descriptive sub name
+2. Use AutoCAD COM: Dim acApp As AcadApplication, acDoc As AcadDocument, acModel As AcadModelSpace
+3. Add all layers first: acDoc.Layers.Add("REBAR") then set color
+4. Draw concrete outline with AddPolyline
+5. Draw reinforcement bars as individual AddPolyline calls — assign each to the REBAR layer
+6. Add text labels with AddText for bar notation
+7. Add dimensions with AddDimAligned
+8. Comment every logical block with '
+9. Proper error handling: On Error GoTo ErrHandler
 
-After the code block, provide:
-{"commandName":"DrawElement","commands":["AddLine","AddPolyline","AddCircle"],"layers":["AXES","REBAR","DIMENSIONS"],"filename":"macro_${elementId}.bas","intentSummary":"...","engineRules":["..."]}`;
+Element: ${elementName}
+Output ONLY the raw .bas code — NO markdown.
+After the code, on a new line: {"commandName":"DrawElement","commands":["AddPolyline","AddText","AddDimAligned"],"layers":["AXES","CONCRETE","REBAR","DIM"],"filename":"macro_${elementId}.bas","intentSummary":"VBA macro for ${elementName} reinforcement","engineRules":["Layer-based drawing","ECP 203 cover rules","Bar notation standard"]}`;
   }
 
   if (scriptType.id === "python") {
-    return `${base}
+    return `You are an expert pyautocad Python developer for structural engineering.
+Generate COMPLETE, EXECUTABLE Python script using pyautocad.
 
-STRICT REQUIREMENTS:
-1. Use pyautocad: from pyautocad import Autocad, APoint
-2. Start with: acad = Autocad(create_if_not_exists=True)
-3. Create layers, draw elements using acad.model.AddLine/AddPolyline/AddCircle
-4. Add reinforcement notation as text entities
-5. Add dimensions using acad.model.AddDimAligned
-6. Comment every section with # Python comments
-7. Use proper engineering math (beam depth, cover, bar positions)
+RULES:
+1. from pyautocad import Autocad, APoint
+2. acad = Autocad(create_if_not_exists=True)
+3. Create layers: acad.ActiveDocument.Layers.Add("REBAR") etc.
+4. Draw outline as AddPolyline on CONCRETE layer
+5. Each reinforcement bar: separate AddPolyline call on REBAR layer
+6. Text labels for bar notation with AddText
+7. Dimensions with AddDimAligned
+8. Comment every section with # and docstring at top
+9. Engineering math: cover=0.025, bar_dia=0.012, spacing=0.200
 
-After the code block, provide:
-{"commandName":"run()","commands":["AddLine","AddPolyline","AddText"],"layers":["AXES","REBAR","DIM"],"filename":"script_${elementId}.py","intentSummary":"...","engineRules":["..."]}`;
+Element: ${elementName}
+Output ONLY the raw .py code — NO markdown.
+After the code: {"commandName":"run()","commands":["AddPolyline","AddText","AddDimAligned"],"layers":["AXES","CONCRETE","REBAR","DIM"],"filename":"script_${elementId}.py","intentSummary":"Python script for ${elementName} reinforcement","engineRules":["SI units in metres","Layer colour coding","ECP 203 bar cover"]}`;
   }
 
   if (scriptType.id === "dynamo") {
-    return `${base}
+    return `You are an expert Dynamo/Revit API Python developer for structural engineering.
+Generate COMPLETE Dynamo Python Script for Revit.
 
-Generate a Dynamo Python Script (runs inside Dynamo/Revit). Requirements:
-1. Import: import clr, from Autodesk.Revit.DB import *
-2. Access doc via: doc = DocumentManager.Instance.CurrentDBDocument
-3. Create structural elements using Revit API (FamilyInstance, StructuralType, etc.)
-4. Use Transaction for all DB modifications
-5. Output: OUT = [result_list]
-6. Add # comments for every logical section
-7. Focus on: creating ${elementName} family instances with proper parameters
+RULES:
+1. import clr; clr.AddReference('RevitAPI'); from Autodesk.Revit.DB import *
+2. from Autodesk.Revit.DB.Structure import StructuralType
+3. doc = DocumentManager.Instance.CurrentDBDocument
+4. Wrap ALL Revit DB calls in: with Transaction(doc, "Draw ${elementName}") as t: t.Start(); ...; t.Commit()
+5. Create structural element family instances with correct StructuralType
+6. Add reinforcement using Rebar.CreateFromCurves() or RebarInSystem
+7. OUT = [result_element]
+8. Comment every section with #
 
-After the code block, provide:
-{"commandName":"DynamoNode","commands":["FamilyInstance.Create","Transaction","FilteredElementCollector"],"layers":["Structural","Reinforcement"],"filename":"dynamo_${elementId}.dyn","intentSummary":"...","engineRules":["..."]}`;
+Element: ${elementName}
+Output ONLY the raw Python code — NO markdown.
+After the code: {"commandName":"DynamoNode","commands":["Transaction","Rebar.CreateFromCurves","FamilyInstance.Create"],"layers":["Structural","Reinforcement"],"filename":"dynamo_${elementId}.dyn","intentSummary":"Dynamo script for ${elementName} reinforcement","engineRules":["Revit API transactions","StructuralType enum","RebarBarType parameters"]}`;
   }
 
   if (scriptType.id === "grasshopper") {
-    return `${base}
+    return `You are an expert Grasshopper C# script developer for structural engineering.
+Generate COMPLETE Grasshopper C# Script Component code.
 
-Generate a Grasshopper C# Script Component. Requirements:
-1. Use standard GH imports: using Rhino.Geometry; using Grasshopper.Kernel;
-2. Create geometry: curves, surfaces, breps for the structural element
-3. Add reinforcement as line/curve geometry
-4. Return geometry in the output list
-5. Comment every section // C# comments
-6. Define proper cross-sections and reinforcement positions geometrically
+RULES:
+1. using Rhino.Geometry; using Grasshopper.Kernel; using System.Collections.Generic;
+2. Create concrete outline as Brep/Extrusion
+3. Create reinforcement bars as Line/Curve geometry
+4. Group bars into named lists: bottomBars, topBars, stirrups
+5. Return as DataTree with path naming: {0} = Concrete, {1} = BottomRebar, {2} = TopRebar
+6. Comment every section // and XML doc at top
+7. Use proper engineering coordinates (SI units, metres)
 
-After the code block, provide:
-{"commandName":"GH_Component","commands":["AddLine","Brep","CreateExtrusion"],"layers":["Structure","Rebar","Section"],"filename":"gh_${elementId}.ghx","intentSummary":"...","engineRules":["..."]}`;
+Element: ${elementName}
+Output ONLY the raw C# code — NO markdown.
+After the code: {"commandName":"GH_Component","commands":["Line","Brep","CreateExtrusion","Curve"],"layers":["Concrete","BottomRebar","TopRebar","Stirrups"],"filename":"gh_${elementId}.ghx","intentSummary":"Grasshopper script for ${elementName} reinforcement","engineRules":["SI units metres","DataTree output","Rhino geometry API"]}`;
   }
 
-  return base;
+  return `Generate ${scriptType.nameEn} code for structural engineering element: ${elementName}. Element: ${elementId}.`;
 }
 
 // ─── Main Component ───────────────────────────────────────────────────────────
@@ -448,54 +531,90 @@ export default function LispGenerator() {
       updateStage("rules", { status: "done", output: "Rules applied: ECP 203, ACI 318" });
       setPipelineLog(p => [...p, "✓ Rules applied: layer naming, dimensioning, reinforcement notation"]);
 
-      // Stage 4: Code Generation
+      // Stage 4: Code Generation — call dedicated /api/openai/lisp/generate endpoint
       updateStage("generate", { status: "running" });
-      setPipelineLog(p => [...p, `► Generating ${currentScriptType.nameEn} code...`]);
+      setPipelineLog(p => [...p, `► Calling AI model for ${currentScriptType.nameEn} code generation...`]);
 
-      const systemPrompt = buildSystemPrompt(currentScriptType, userPrompt, activeTemplate);
-
+      const systemPrompt = buildSystemPrompt(currentScriptType, activeTemplate);
       const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-      const convRes = await fetch(`${base}/api/openai/conversations`, {
+
+      const genRes = await fetch(`${base}/api/openai/lisp/generate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: `LISP: ${userPrompt.slice(0, 40)}` }),
-      });
-      const conv = await convRes.json() as { id: number };
-
-      const msgRes = await fetch(`${base}/api/openai/conversations/${conv.id}/messages`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: systemPrompt }),
+        body: JSON.stringify({
+          systemPrompt,
+          userPrompt,
+          element: activeTemplate,
+          scriptType: activeScriptType,
+        }),
       });
 
-      const reader = msgRes.body!.getReader();
+      if (!genRes.ok) {
+        const errBody = await genRes.text();
+        throw new Error(`API error ${genRes.status}: ${errBody}`);
+      }
+
+      const reader = genRes.body!.getReader();
       const dec = new TextDecoder();
       let full = "";
+      let tokenCount = 0;
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         for (const line of dec.decode(value).split("\n")) {
           if (!line.startsWith("data: ")) continue;
           try {
-            const d = JSON.parse(line.slice(6)) as { content?: string };
-            if (d.content) full += d.content;
-          } catch {}
+            const d = JSON.parse(line.slice(6)) as { content?: string; done?: boolean; error?: string };
+            if (d.error) throw new Error(d.error);
+            if (d.content) {
+              full += d.content;
+              tokenCount++;
+              if (tokenCount % 40 === 0) {
+                const lines = (full.match(/\n/g)?.length ?? 0) + 1;
+                setPipelineLog(p => {
+                  const next = [...p];
+                  const last = next[next.length - 1];
+                  if (last?.startsWith("  ↳ Streaming")) next[next.length - 1] = `  ↳ Streaming… ${lines} lines so far`;
+                  else next.push(`  ↳ Streaming… ${lines} lines so far`);
+                  return next;
+                });
+              }
+            }
+          } catch (parseErr) {
+            if (parseErr instanceof Error && !parseErr.message.startsWith("{")) throw parseErr;
+          }
         }
       }
 
-      updateStage("generate", { status: "done", output: `Code: ${(full.match(/\n/g)?.length ?? 0) + 1} lines` });
-      setPipelineLog(p => [...p, `✓ Generated ${(full.match(/\n/g)?.length ?? 0) + 1} lines of ${currentScriptType.nameEn} code`]);
+      const linesGenerated = (full.match(/\n/g)?.length ?? 0) + 1;
+      updateStage("generate", { status: "done", output: `${linesGenerated} lines generated` });
+      setPipelineLog(p => [...p, `✓ Generated ${linesGenerated} lines of ${currentScriptType.nameEn} code`]);
 
       // Stage 5: Validate
       updateStage("validate", { status: "running" });
       setPipelineLog(p => [...p, "► Validating code structure..."]);
       await delay(400);
 
-      const codeMatch = full.match(/```[\w-]*\n([\s\S]*?)```/);
-      const rawCode = codeMatch?.[1] ?? full.replace(/```[\w-]*\n?/g, "").replace(/```\n?/g, "");
+      // Extract code — handle both raw output and accidental markdown fences
+      let rawCode = full;
+      const fenceMatch = full.match(/```[\w-]*\n([\s\S]*?)```/);
+      if (fenceMatch) {
+        rawCode = fenceMatch[1];
+      } else {
+        // Strip any stray fence markers
+        rawCode = full.replace(/```[\w.-]*\n?/g, "").replace(/```\n?/g, "");
+      }
 
-      const jsonMatch = full.match(/\{[\s\S]*?"commandName"[\s\S]*?\}/);
-      let meta = { commandName: "DRAW", commands: [], layers: [], filename: `${currentScriptType.filenamePrefix}_${activeTemplate}${currentScriptType.ext}`, intentSummary: "", engineRules: [] };
+      // Extract trailing JSON metadata block (last {...} containing "commandName")
+      const jsonMatch = full.match(/\{[^{}]*"commandName"[^{}]*\}/s);
+      let meta = {
+        commandName: "DRAW",
+        commands: [] as string[],
+        layers: [] as string[],
+        filename: `${currentScriptType.filenamePrefix}_${activeTemplate}${currentScriptType.ext}`,
+        intentSummary: "",
+        engineRules: [] as string[],
+      };
       if (jsonMatch) {
         try { meta = { ...meta, ...JSON.parse(jsonMatch[0]) }; } catch {}
       }
@@ -509,14 +628,14 @@ export default function LispGenerator() {
       });
       setPipelineLog(p => [...p, `✓ Validation: ${validationResults.filter(v => v.type === "ok").length} passed, ${validationResults.filter(v => v.type === "error").length} errors`]);
 
-      // Stage 6: Format
+      // Stage 6: Format — strip any metadata JSON that leaked into the code body
       updateStage("format", { status: "running" });
       setPipelineLog(p => [...p, "► Formatting and preparing output..."]);
       await delay(300);
 
       const cleanedCode = rawCode
-        .replace(/json\s*\{[\s\S]*?\}/, "")
-        .replace(/\{[\s\S]*?"commandName"[\s\S]*?\}/, "")
+        .replace(/\{[^{}]*"commandName"[^{}]*\}/s, "")
+        .replace(/\{[^{}]*"filename"[^{}]*\}/s, "")
         .trim();
 
       updateStage("format", { status: "done", output: "Ready for export" });
@@ -893,8 +1012,8 @@ ${commentChar}══════════════════════
                             <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#22c55e" }} />
                           </div>
                           <span style={{ fontFamily: "monospace", fontSize: 11, color: "rgba(255,255,255,0.4)" }}>{result.filename}</span>
-                          <span style={{ fontSize: 10, marginInlineStart: "auto", padding: "2px 6px", borderRadius: 4, background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.25)", color: "#C9A227", fontFamily: "monospace", fontWeight: 700 }}>
-                            AUTOLISP
+                          <span style={{ fontSize: 10, marginInlineStart: "auto", padding: "2px 6px", borderRadius: 4, background: `${currentScriptType.color}18`, border: `1px solid ${currentScriptType.color}40`, color: currentScriptType.color, fontFamily: "monospace", fontWeight: 700 }}>
+                            {currentScriptType.langLabel}
                           </span>
                         </div>
                         <div style={{ padding: "16px 16px", overflowX: "auto" }}>
