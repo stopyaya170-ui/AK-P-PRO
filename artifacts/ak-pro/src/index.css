@@ -91,15 +91,15 @@
   --sp-8:  64px;
   --sp-9:  80px;
 
-  /* === Typography === */
-  --text-h1:      48px;
-  --text-h2:      36px;
-  --text-h3:      28px;
-  --text-h4:      22px;
-  --text-body-lg: 18px;
-  --text-body:    16px;
-  --text-small:   14px;
-  --text-caption: 12px;
+  /* === Typography (fluid / responsive) === */
+  --text-h1:      clamp(32px, 5vw, 48px);
+  --text-h2:      clamp(24px, 3.5vw, 36px);
+  --text-h3:      clamp(20px, 2.5vw, 28px);
+  --text-h4:      clamp(16px, 2vw, 22px);
+  --text-body-lg: clamp(15px, 1.5vw, 18px);
+  --text-body:    clamp(14px, 1.2vw, 16px);
+  --text-small:   13px;
+  --text-caption: 11px;
 
   --lh-heading: 1.2;
   --lh-body:    1.5;
@@ -124,8 +124,8 @@
 
   /* === Layout === */
   --container-max: 1280px;
-  --container-px:  24px;
-  --navbar-h:      64px;
+  --container-px:  clamp(16px, 4vw, 24px);
+  --navbar-h:      60px;
 
   /* === Colors === */
   --background: 223 54% 5%;
@@ -479,6 +479,96 @@
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ============================================
+   RESPONSIVE — NAVBAR
+   ============================================ */
+
+/* Show desktop nav, hide mobile burger by default */
+.nav-desktop-links { display: flex !important; }
+.nav-mobile-burger  { display: none !important; }
+.nav-mobile-menu    { display: block; }
+
+@media (max-width: 768px) {
+  .nav-desktop-links { display: none !important; }
+  .nav-mobile-burger  { display: flex !important; }
+}
+
+/* ============================================
+   RESPONSIVE — LAYOUT GRIDS
+   ============================================ */
+
+/* Stats strip: 4-col → 2-col on mobile */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+@media (max-width: 640px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}
+
+/* Steps: 3-col → 1-col on mobile */
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  position: relative;
+}
+@media (max-width: 640px) {
+  .steps-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .steps-connector { display: none !important; }
+}
+
+/* Features: responsive auto-fill */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+}
+
+/* ============================================
+   RTL SUPPORT
+   ============================================ */
+[dir="rtl"] {
+  font-family: 'Cairo', system-ui, sans-serif;
+  text-align: right;
+}
+[dir="rtl"] .ds-page-header {
+  flex-direction: row-reverse;
+}
+
+/* ============================================
+   RESPONSIVE — SECTIONS
+   ============================================ */
+@media (max-width: 768px) {
+  .section-pad { padding: 48px 0 !important; }
+  .hero-pad { padding: 64px 16px 32px !important; }
+}
+
+/* ============================================
+   BUTTON HOVER TRANSITIONS
+   ============================================ */
+.btn {
+  transition: all var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Smooth hover for nav items */
+.hover-elevate {
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
 
 @layer utilities {
   input[type="search"]::-webkit-search-cancel-button { @apply hidden; }

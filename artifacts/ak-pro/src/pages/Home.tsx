@@ -143,7 +143,7 @@ export default function Home() {
         }}
       >
         <div className="ds-container">
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "24px" }}>
+          <div className="stats-grid">
             {STAT_LABEL_KEYS.map((key, i) => (
               <motion.div
                 key={key}
@@ -190,7 +190,7 @@ export default function Home() {
             </p>
           </motion.div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: "24px" }}>
+          <div className="features-grid">
             {FEATURES.map(({ icon: Icon, titleKey, descKey, href }, i) => (
               <motion.div
                 key={titleKey}
@@ -258,9 +258,9 @@ export default function Home() {
             </p>
           </motion.div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "32px", position: "relative" }}>
+          <div className="steps-grid">
             {/* Connector line */}
-            <div style={{ position: "absolute", top: "36px", left: "calc(16.67% + 16px)", right: "calc(16.67% + 16px)", height: "1px", background: "linear-gradient(to right, transparent, rgba(201,162,39,0.3), rgba(201,162,39,0.3), transparent)", pointerEvents: "none" }} />
+            <div className="steps-connector" style={{ position: "absolute", top: "36px", left: "calc(16.67% + 16px)", right: "calc(16.67% + 16px)", height: "1px", background: "linear-gradient(to right, transparent, rgba(201,162,39,0.3), rgba(201,162,39,0.3), transparent)", pointerEvents: "none" }} />
 
             {STEP_KEYS.map(({ titleKey, descKey }, i) => (
               <motion.div
