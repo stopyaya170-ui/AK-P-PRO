@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import {
   Activity, LayoutTemplate, Layers, Settings, Video, FileText,
   Image as ImageIcon, Hexagon, Sparkles, Code2, Calculator,
-  ChevronDown, Wrench,
+  ChevronDown, Wrench, Zap,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useState, useRef, useEffect } from "react";
@@ -40,9 +40,10 @@ export function Navbar() {
       key: "nav_engineering",
       icon: Wrench,
       children: [
-        { key: "nav_structural",     href: "/structural",     icon: Calculator },
-        { key: "nav_cad_automation", href: "/cad-automation", icon: Code2 },
-        { key: "nav_drawings",       href: "/drawings",       icon: FileText },
+        { key: "nav_structural",     href: "/structural",      icon: Calculator },
+        { key: "nav_lisp_generator", href: "/lisp-generator",  icon: Zap },
+        { key: "nav_cad_automation", href: "/cad-automation",  icon: Code2 },
+        { key: "nav_drawings",       href: "/drawings",        icon: FileText },
       ],
     },
     { key: "nav_video_studio",   href: "/video-studio",    icon: Video },

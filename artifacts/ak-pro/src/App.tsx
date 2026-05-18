@@ -17,6 +17,7 @@ import Settings from "@/pages/Settings";
 import ImageStudio from "@/pages/ImageStudio";
 import CadAutomation from "@/pages/CadAutomation";
 import Structural from "@/pages/Structural";
+import LispGenerator from "@/pages/LispGenerator";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -41,6 +42,7 @@ function Router() {
       <Route path="/image-studio" component={ImageStudio} />
       <Route path="/cad-automation" component={CadAutomation} />
       <Route path="/structural" component={Structural} />
+      <Route path="/lisp-generator" component={LispGenerator} />
       <Route path="/settings" component={Settings} />
       <Route component={NotFound} />
     </Switch>

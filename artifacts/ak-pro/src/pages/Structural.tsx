@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Calculator, ChevronRight, Bot, User, Loader2, Send, Plus,
   BookOpen, AlertCircle, CheckCircle2, BarChart3, Download,
-  Layers, Box, Grid3x3, ArrowUp, Stairs, RotateCcw,
+  Layers, Box, Grid3x3, ArrowUp, TrendingUp, RotateCcw,
   FileText, Zap, Copy, Check,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -209,7 +209,7 @@ const MODULES: ModuleDef[] = [
     id: "stair",
     nameAr: "السلم",
     nameEn: "Staircase",
-    icon: Stairs,
+    icon: TrendingUp,
     color: "#ec4899",
     params: [
       { id: "tread",   labelAr: "النائمة", labelEn: "Tread",  unit: "cm", type: "number", defaultValue: "30" },

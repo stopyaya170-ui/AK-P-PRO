@@ -242,6 +242,7 @@ const AR = {
   // Engineering Nav
   nav_engineering: "الهندسة",
   nav_structural: "الإنشائي",
+  nav_lisp_generator: "مولد AutoLISP",
   nav_cad_automation: "أتمتة CAD",
 
   // Home — new engineering features
@@ -343,6 +344,7 @@ const EN: typeof AR = {
   // Engineering Nav
   nav_engineering: "Engineering",
   nav_structural: "Structural",
+  nav_lisp_generator: "AutoLISP Generator",
   nav_cad_automation: "CAD Automation",
 
   // Home — new engineering features
