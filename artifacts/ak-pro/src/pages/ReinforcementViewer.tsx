@@ -666,6 +666,15 @@ export default function ReinforcementViewer() {
               {lang === "ar" ? "إعادة تعيين" : "Reset Defaults"}
             </button>
           </div>
+
+          {/* Disclaimer */}
+          <div style={{ padding: "10px 14px", borderTop: "1px solid rgba(245,158,11,0.12)", background: "rgba(245,158,11,0.04)", flexShrink: 0 }}>
+            <p style={{ fontSize: 9.5, color: "rgba(251,191,36,0.75)", lineHeight: 1.55, textAlign: lang === "ar" ? "right" : "left" }}>
+              ⚠ {lang === "ar"
+                ? "النتائج للأغراض المرجعية فقط. يجب التحقق من جميع الحسابات من قِبل مهندس مرخص قبل التنفيذ."
+                : "Results are for reference only. Always verify with a licensed structural engineer before construction."}
+            </p>
+          </div>
         </div>
 
         {/* ── Right: Output Panel ───────────────────────────── */}
@@ -701,6 +710,16 @@ export default function ReinforcementViewer() {
             <button onClick={downloadDXF} className="btn btn-ghost btn-sm" style={{ gap: 5, fontSize: 11 }}>
               <Download style={{ width: 12, height: 12 }} /> DXF
             </button>
+          </div>
+
+          {/* Engineering disclaimer strip */}
+          <div style={{ padding: "5px 20px", background: "rgba(245,158,11,0.05)", borderBottom: "1px solid rgba(245,158,11,0.10)", display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+            <AlertTriangle style={{ width: 10, height: 10, color: "rgba(251,191,36,0.6)", flexShrink: 0 }} />
+            <p style={{ fontSize: 9.5, color: "rgba(251,191,36,0.65)", margin: 0 }}>
+              {lang === "ar"
+                ? "النتائج للأغراض المرجعية فقط. يجب التحقق من جميع الحسابات من قِبل مهندس مرخص قبل التنفيذ."
+                : "Results are for reference only. Always verify with a licensed structural engineer before construction."}
+            </p>
           </div>
 
           {/* Tab bar */}
