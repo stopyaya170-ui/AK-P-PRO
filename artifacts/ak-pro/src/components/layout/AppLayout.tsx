@@ -11,60 +11,59 @@ export function AppLayout({ children, showNav = true }: AppLayoutProps) {
   const { isRTL } = useI18n();
 
   useEffect(() => {
-    document.documentElement.dir = isRTL ? "rtl" : "ltr";
+    document.documentElement.dir  = isRTL ? "rtl" : "ltr";
     document.documentElement.lang = isRTL ? "ar" : "en";
   }, [isRTL]);
 
   return (
     <div
-      className="min-h-screen bg-background text-foreground flex flex-col selection:bg-primary/30"
+      className="min-h-screen bg-background text-foreground flex flex-col selection:bg-primary/20"
       style={{ colorScheme: "dark" }}
     >
       {showNav && <Navbar />}
 
-      {/* Global ambient glows */}
-      <div
-        className="fixed pointer-events-none z-0"
+      {/* Deep ambient radial glows */}
+      <div aria-hidden className="fixed pointer-events-none z-0"
         style={{
-          top: "-10%",
-          left: "25%",
-          width: "50vw",
-          height: "50vw",
-          maxWidth: "600px",
-          maxHeight: "600px",
-          background: "radial-gradient(circle, rgba(201,162,39,0.06) 0%, transparent 70%)",
-          borderRadius: "50%",
-          filter: "blur(40px)",
+          top: "-20%", left: "15%",
+          width: "70vw", height: "70vw",
+          maxWidth: "700px", maxHeight: "700px",
+          background: "radial-gradient(ellipse, rgba(229,169,60,0.055) 0%, transparent 65%)",
+          filter: "blur(60px)",
         }}
       />
-      <div
-        className="fixed pointer-events-none z-0"
+      <div aria-hidden className="fixed pointer-events-none z-0"
         style={{
-          bottom: "-10%",
-          right: "20%",
-          width: "40vw",
-          height: "40vw",
-          maxWidth: "500px",
-          maxHeight: "500px",
-          background: "radial-gradient(circle, rgba(0,255,255,0.04) 0%, transparent 70%)",
-          borderRadius: "50%",
-          filter: "blur(40px)",
+          bottom: "-15%", right: "10%",
+          width: "55vw", height: "55vw",
+          maxWidth: "600px", maxHeight: "600px",
+          background: "radial-gradient(ellipse, rgba(0,229,255,0.04) 0%, transparent 65%)",
+          filter: "blur(60px)",
+        }}
+      />
+      <div aria-hidden className="fixed pointer-events-none z-0"
+        style={{
+          top: "40%", left: "-10%",
+          width: "40vw", height: "40vw",
+          maxWidth: "450px", maxHeight: "450px",
+          background: "radial-gradient(ellipse, rgba(79,158,255,0.03) 0%, transparent 65%)",
+          filter: "blur(50px)",
         }}
       />
 
-      {/* Subtle grid */}
-      <div
-        className="fixed inset-0 pointer-events-none z-0"
+      {/* Subtle mesh grid */}
+      <div aria-hidden className="fixed inset-0 pointer-events-none z-0"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px)",
-          backgroundSize: "40px 40px",
+            "linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px), " +
+            "linear-gradient(90deg, rgba(255,255,255,0.012) 1px, transparent 1px)",
+          backgroundSize: "48px 48px",
         }}
       />
 
       <main
         className="flex-1 flex flex-col relative z-10"
-        style={{ marginTop: showNav ? "var(--navbar-h)" : 0 }}
+        style={{ paddingTop: showNav ? "calc(var(--navbar-h) + 6px)" : 0 }}
       >
         {children}
       </main>
